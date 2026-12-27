@@ -1,0 +1,59 @@
+# macOS generated files
+.DS_Store
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node.js and TypeScript
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# AI model weights and local model artifacts
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+*.pth
+*.ckpt
+*.bin
+models/weights/
+models/cache/
+
+# Local runtime data
+.cache/
+.runtime/
+logs/
+*.log
+
+# Benchmark-generated results
+benchmarks/results/
+
+# Terraform state and local configuration
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.example.tfvars
+crash.log
+
+# Temporary files
+tmp/
+*.tmp
