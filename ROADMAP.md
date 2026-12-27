@@ -31,9 +31,9 @@ and document our engineering decisions as we progress.
 - [x] Establish AGENTS.md
 - [x] Establish engineering conventions
 - [ ] Inspect remote GPU server
-- [ ] Configure native local inference
-- [ ] Verify first model inference
-- [ ] Complete initial Git commit
+- [x] Configure containerized local inference
+- [x] Verify first model inference
+- [x] Complete initial Git commit
 
 ### M02 — LLM Internals and Model Evaluation
 
