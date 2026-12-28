@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "yarn@4.9.4",
   "engines": {
-    "node": ">=24 <25"
+    "node": "^24.24.0 || ^26.15.1"
   },
   "workspaces": [
     "apps/*",
