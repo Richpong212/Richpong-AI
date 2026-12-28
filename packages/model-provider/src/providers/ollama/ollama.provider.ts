@@ -1,3 +1,7 @@
+import { parseNdjsonStream } from "../../transport/ndjson.parser.js";
+import { mapCompletionEvent } from "./ollama.mapper.js";
+import { throwIfOllamaStreamError } from "./ollama.error.js";
+
 import type {
   ModelProvider,
   ModelInformation,
@@ -103,14 +107,109 @@ export class OllamaProvider implements ModelProvider {
     return mapChatResponse(chatResponse);
   }
 
-  async *streamChat(_request: ChatRequest): AsyncIterable<ChatStreamEvent> {
-    // Streaming will be implemented in the next milestone.
-    throw new ProviderError({
-      provider: this.name,
-      code: "UNSUPPORTED_CAPABILITY",
-      message: "Streaming is not implemented yet.",
-    });
-  }
+    async *streamChat(
+        request: ChatRequest,
+    ): AsyncIterable<ChatStreamEvent> {
+        if (!request.model.trim() || request.messages.length === 0) {
+            throw new ProviderError({
+                provider: this.name,
+                code: "INVALID_REQUEST",
+                message: "A model and chat messages are required.",
+            });
+        }
+
+        const lifecycle = createRequestLifecycle({
+            provider: this.name,
+            timeoutMs: this.timeoutMs,
+            ...(request.signal !== undefined
+                ? { signal: request.signal }
+                : {}),
+        });
+
+        try {
+            lifecycle.throwIfAborted();
+
+            const response = await fetch(
+                `${this.baseUrl}/api/chat`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(
+                        mapChatRequest(request, true),
+                    ),
+                    signal: lifecycle.signal,
+                    redirect: "error",
+                },
+            );
+
+            if (!response.ok) {
+                await response.body?.cancel()
+                    .catch(() => undefined);
+
+                throw mapHttpError(response.status);
+            }
+
+            if (!response.body) {
+                throw new ProviderError({
+                    provider: this.name,
+                    code: "INVALID_RESPONSE",
+                    message: "Ollama returned an empty response stream.",
+                });
+            }
+
+            for await (const payload of parseNdjsonStream(
+                response.body,
+                {
+                    provider: this.name,
+                    signal: lifecycle.signal,
+                },
+            )) {
+                lifecycle.throwIfAborted();
+
+                throwIfOllamaStreamError(payload);
+
+                const chunk = validateChatResponse(payload);
+
+                if (chunk.message.content.length > 0) {
+                    yield {
+                        type: "text_delta",
+                        content: chunk.message.content,
+                    };
+                }
+
+                if (chunk.done) {
+                    lifecycle.throwIfAborted();
+
+                    yield mapCompletionEvent(chunk);
+                    return;
+                }
+            }
+
+            throw new ProviderError({
+                provider: this.name,
+                code: "INVALID_RESPONSE",
+                message: "Ollama stream ended without a completion event.",
+            });
+        } catch (cause) {
+            lifecycle.throwIfAborted();
+
+            if (cause instanceof ProviderError) {
+                throw cause;
+            }
+
+            throw new ProviderError({
+                provider: this.name,
+                code: "PROVIDER_UNAVAILABLE",
+                message: "Ollama streaming connection failed.",
+                retryable: true,
+                cause,
+            });
+        } finally {
+            lifecycle.dispose();
+        }
+    }
 
   private async requestJson(
     path: string,

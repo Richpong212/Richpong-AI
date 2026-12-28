@@ -56,3 +56,23 @@ export function mapHttpError(
         message: `Ollama returned HTTP status ${statusCode}.`,
     });
 }
+
+/**
+ * A successful HTTP response can still contain an inference
+ * failure after streaming has already started.
+ */
+export function throwIfOllamaStreamError(
+    value: unknown,
+): void {
+    if (
+        typeof value === "object" &&
+        value !== null &&
+        "error" in value
+    ) {
+        throw new ProviderError({
+            provider: "ollama",
+            code: "INFERENCE_FAILED",
+            message: "Ollama failed during streaming inference.",
+        });
+    }
+}

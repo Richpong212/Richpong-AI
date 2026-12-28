@@ -91,3 +91,16 @@ export function mapModel(
             : {}),
     };
 }
+
+export function mapCompletionEvent(
+    response: OllamaChatResponse,
+): import("../../contracts/stream.contract.js").CompletionEvent {
+    const usage = mapTokenUsage(response);
+
+    return {
+        type: "completion",
+        model: response.model,
+        finishReason: mapFinishReason(response.done_reason),
+        ...(usage !== undefined ? { usage } : {}),
+    };
+}
