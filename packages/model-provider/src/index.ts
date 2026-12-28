@@ -29,3 +29,11 @@ export type {
   ProviderErrorCode,
   ProviderErrorOptions,
 } from "./errors/provider.error.js";
+
+export {
+    OllamaProvider,
+} from "./providers/ollama/ollama.provider.js";
+
+export type {
+    OllamaProviderOptions,
+} from "./providers/ollama/ollama.types.js";
