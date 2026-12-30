@@ -1,3 +1,5 @@
+import { registerOpenAIRoutes } from "./compatibility/openai/openai.routes.js";
+
 import Fastify from "fastify";
 
 import type {
@@ -39,6 +41,11 @@ export function createApplication(
     );
 
     registerInferenceRoutes(
+        application,
+        inferenceService,
+    );
+
+    registerOpenAIRoutes(
         application,
         inferenceService,
     );
