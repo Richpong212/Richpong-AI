@@ -376,7 +376,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@richpong-ai/model-provider@workspace:packages/model-provider":
+"@richpong-ai/inference@workspace:packages/inference":
+  version: 0.0.0-use.local
+  resolution: "@richpong-ai/inference@workspace:packages/inference"
+  dependencies:
+    "@richpong-ai/model-provider": "workspace:*"
+  languageName: unknown
+  linkType: soft
+
+"@richpong-ai/model-provider@workspace:*, @richpong-ai/model-provider@workspace:packages/model-provider":
   version: 0.0.0-use.local
   resolution: "@richpong-ai/model-provider@workspace:packages/model-provider"
   languageName: unknown

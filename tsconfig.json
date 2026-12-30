@@ -1,8 +1,11 @@
 {
-  "files": [],
-  "references": [
-    {
-      "path": "./packages/model-provider"
-    }
-  ]
+    "files": [],
+    "references": [
+        {
+            "path": "./packages/model-provider"
+        },
+        {
+            "path": "./packages/inference"
+        }
+    ]
 }
