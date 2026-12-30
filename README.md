@@ -399,3 +399,127 @@ applications that consume it.
 ---
 
 **Richpong AI — Own the infrastructure behind intelligence.**
+
+---
+
+## Operational Inference Platform
+
+The Richpong AI inference platform provides a provider-independent
+AI inference service with native HTTP and OpenAI-compatible endpoints.
+
+### Current capabilities
+
+- Provider-independent inference contracts.
+- Ollama model discovery and inference.
+- Configurable provider and model registries.
+- Streaming and non-streaming chat completions.
+- Server-Sent Events (SSE).
+- Token usage reporting.
+- Request cancellation and inference deadlines.
+- Normalized provider and HTTP errors.
+- Runtime request and environment validation.
+- Containerized API and inference engine.
+- Liveness and readiness endpoints.
+- 75 passing automated tests at milestone M03.
+
+### Quick start
+
+Requirements:
+
+- Docker
+- Docker Compose
+- Sufficient memory and storage for the configured model
+
+Install and start the platform:
+
+```bash
+./installation.sh
+```
+
+The installation script provisions the configured model,
+builds the API container, and waits for service readiness.
+
+### Service endpoints
+
+| Service | Address |
+|---|---|
+| Richpong AI API | http://127.0.0.1:8080 |
+| OpenAI-compatible base URL | http://127.0.0.1:8080/v1 |
+| Ollama | http://127.0.0.1:11434 |
+
+### API endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /health/live | Application liveness |
+| GET | /health/ready | Model availability |
+| GET | /api/v1/models | Native model discovery |
+| POST | /api/v1/chat | Native chat inference |
+| GET | /v1/models | OpenAI-compatible model discovery |
+| POST | /v1/chat/completions | OpenAI-compatible chat inference |
+
+### Discover available models
+
+```bash
+curl http://127.0.0.1:8080/v1/models
+```
+
+### Generate a streaming response
+
+```bash
+curl --no-buffer \
+    http://127.0.0.1:8080/v1/chat/completions \
+    -H "Content-Type: application/json" \
+    -d '{
+        "model": "richpong-chat",
+        "messages": [
+            {
+                "role": "user",
+                "content": "Explain AI inference."
+            }
+        ],
+        "stream": true
+    }'
+```
+
+### Environment configuration
+
+| Variable | Default |
+|---|---|
+| OLLAMA_VERSION | latest |
+| OLLAMA_PORT | 11434 |
+| OLLAMA_MODEL | qwen3:8b |
+| API_PORT | 8080 |
+| PUBLIC_MODEL_ID | richpong-chat |
+| INFERENCE_TIMEOUT_MS | 180000 |
+
+Override these values in the local .env file.
+
+### Development
+
+```bash
+yarn install --immutable
+yarn build
+yarn test
+```
+
+### Stop the platform
+
+```bash
+docker compose down
+```
+
+Downloaded models remain in the persistent Docker volume.
+
+### Current limitations
+
+The platform currently implements a text-only subset of
+the OpenAI Chat Completions protocol.
+
+Authentication, quotas, distributed inference, tool calling,
+embeddings, GPU deployment and production observability
+are planned capabilities.
+
+The API is intended for local development and must not
+be exposed publicly without appropriate security controls.
+

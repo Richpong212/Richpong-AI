@@ -3,6 +3,7 @@ name: richpong-ai
 services:
   ollama:
     image: ollama/ollama:${OLLAMA_VERSION:-latest}
+
     restart: unless-stopped
 
     environment:
@@ -22,6 +23,55 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
+      start_period: 10s
+
+  api:
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+
+    restart: unless-stopped
+
+    init: true
+
+    environment:
+      NODE_ENV: production
+      API_HOST: 0.0.0.0
+      API_PORT: 8080
+
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:8b}
+
+      PUBLIC_MODEL_ID: ${PUBLIC_MODEL_ID:-richpong-chat}
+      INFERENCE_TIMEOUT_MS: ${INFERENCE_TIMEOUT_MS:-180000}
+
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
+
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+    networks:
+      - inference_network
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    stop_grace_period: 190s
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8080/health/ready').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
       start_period: 10s
 
 volumes:
