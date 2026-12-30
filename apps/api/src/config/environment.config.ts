@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 const environmentSchema = z.object({
+    MODEL_CONFIG_PATH: z.string().trim().min(1).optional(),
+
     NODE_ENV: z.enum([
         "development",
         "test",

@@ -28,6 +28,7 @@ export interface OllamaChatResponse {
 }
 
 export interface OllamaProviderOptions {
+    readonly name?: string;
     readonly baseUrl: string;
     readonly timeoutMs?: number;
 }

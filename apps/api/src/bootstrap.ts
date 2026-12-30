@@ -1,36 +1,94 @@
 import {
-    OllamaProvider,
-} from "@richpong-ai/model-provider";
-
-import {
     InferenceService,
     ModelRegistry,
     ProviderRegistry,
 } from "@richpong-ai/inference";
 
+import {
+    OllamaProvider,
+} from "@richpong-ai/model-provider";
+
 import type {
     EnvironmentConfig,
 } from "./config/environment.config.js";
 
+import {
+    loadModelConfiguration,
+} from "./config/models.config.js";
+
+import type {
+    ModelConfiguration,
+} from "./config/models.config.js";
+
+function resolveModelConfiguration(
+    environment: EnvironmentConfig,
+): ModelConfiguration {
+    if (environment.MODEL_CONFIG_PATH !== undefined) {
+        return loadModelConfiguration(
+            environment.MODEL_CONFIG_PATH,
+        );
+    }
+
+    // Preserve compatibility with existing installations
+    // that use environment-based model configuration.
+    return {
+        version: 1,
+
+        providers: [
+            {
+                id: "ollama",
+                type: "ollama",
+            },
+        ],
+
+        models: [
+            {
+                id: environment.PUBLIC_MODEL_ID,
+                provider: "ollama",
+                model: environment.OLLAMA_MODEL,
+            },
+        ],
+    };
+}
+
 export function createInferenceService(
-    configuration: EnvironmentConfig,
+    environment: EnvironmentConfig,
 ): InferenceService {
+    const configuration =
+        resolveModelConfiguration(environment);
+
     const providers = new ProviderRegistry();
 
-    const ollamaProvider = new OllamaProvider({
-        baseUrl: configuration.OLLAMA_BASE_URL,
-        timeoutMs: configuration.INFERENCE_TIMEOUT_MS,
-    });
+    for (const provider of configuration.providers) {
+        switch (provider.type) {
+            case "ollama":
+                providers.register(
+                    new OllamaProvider({
+                        name: provider.id,
 
-    providers.register(ollamaProvider);
+                        baseUrl:
+                            provider.baseUrl ??
+                            environment.OLLAMA_BASE_URL,
+
+                        timeoutMs:
+                            provider.timeoutMs ??
+                            environment.INFERENCE_TIMEOUT_MS,
+                    }),
+                );
+
+                break;
+        }
+    }
 
     const models = new ModelRegistry(providers);
 
-    models.register({
-        id: configuration.PUBLIC_MODEL_ID,
-        provider: ollamaProvider.name,
-        model: configuration.OLLAMA_MODEL,
-    });
+    for (const model of configuration.models) {
+        models.register({
+            id: model.id,
+            provider: model.provider,
+            model: model.model,
+        });
+    }
 
     return new InferenceService(
         providers,

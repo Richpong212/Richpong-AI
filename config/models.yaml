@@ -1,0 +1,10 @@
+version: 1
+
+providers:
+  - id: ollama-local
+    type: ollama
+
+models:
+  - id: richpong-chat
+    provider: ollama-local
+    model: qwen3:8b

@@ -26,12 +26,14 @@ import { mapHttpError } from "./ollama.error.js";
 import type { OllamaProviderOptions } from "./ollama.types.js";
 
 export class OllamaProvider implements ModelProvider {
-  readonly name = "ollama";
+  readonly name: string;
 
   private readonly baseUrl: string;
   private readonly timeoutMs: number;
 
   constructor(options: OllamaProviderOptions) {
+        this.name = options.name ?? "ollama";
+
     let url: URL;
 
     try {

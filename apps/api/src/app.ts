@@ -37,7 +37,6 @@ export function createApplication(
     registerHealthRoutes(
         application,
         inferenceService,
-        configuration,
     );
 
     registerInferenceRoutes(

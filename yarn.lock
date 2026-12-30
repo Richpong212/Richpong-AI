@@ -450,6 +450,7 @@ __metadata:
     "@richpong-ai/inference": "workspace:*"
     "@richpong-ai/model-provider": "workspace:*"
     fastify: "npm:5"
+    yaml: "npm:2"
     zod: "npm:4"
   languageName: unknown
   linkType: soft
@@ -1998,6 +1999,15 @@ __metadata:
   bin:
     why-is-node-running: cli.js
   checksum: 10c0/1cde0b01b827d2cf4cb11db962f3958b9175d5d9e7ac7361d1a7b0e2dc6069a263e69118bd974c4f6d0a890ef4eedfe34cf3d5167ec14203dbc9a18620537054
+  languageName: node
+  linkType: hard
+
+"yaml@npm:2":
+  version: 2.9.1
+  resolution: "yaml@npm:2.9.1"
+  bin:
+    yaml: bin.mjs
+  checksum: 10c0/9d06676ef02b89559a8b10a71882bd2cdae81e8393dc8dbc871615c3259475d9609ad973d19cb3c9e71e72d6206e3d1e7aa241c7e55f3d16fd2e77db305827d6
   languageName: node
   linkType: hard
 

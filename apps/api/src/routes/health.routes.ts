@@ -6,14 +6,9 @@ import type {
     InferenceService,
 } from "@richpong-ai/inference";
 
-import type {
-    EnvironmentConfig,
-} from "../config/environment.config.js";
-
 export function registerHealthRoutes(
     application: FastifyInstance,
     inferenceService: InferenceService,
-    configuration: EnvironmentConfig,
 ): void {
     application.get("/health/live", async () => ({
         status: "ok",
@@ -23,19 +18,13 @@ export function registerHealthRoutes(
         "/health/ready",
         async (request, reply) => {
             try {
-                const models =
-                    await inferenceService.discoverProviderModels(
-                        "ollama",
-                        AbortSignal.timeout(3000),
-                    );
+                const modelsAvailable =
+                    await inferenceService
+                        .checkModelAvailability(
+                            AbortSignal.timeout(3000),
+                        );
 
-                const modelAvailable = models.some(
-                    (model) =>
-                        model.upstreamModel ===
-                        configuration.OLLAMA_MODEL,
-                );
-
-                if (!modelAvailable) {
+                if (!modelsAvailable) {
                     return reply.code(503).send({
                         status: "not_ready",
                     });

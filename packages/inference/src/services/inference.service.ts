@@ -40,6 +40,48 @@ export class InferenceService {
      * Discover installed models for administrative purposes.
      * Discovery does not automatically expose models to consumers.
      */
+
+    async checkModelAvailability(
+        signal?: AbortSignal,
+    ): Promise<boolean> {
+        const availableModels = new Map<
+            string,
+            ReadonlySet<string>
+        >();
+
+        for (const route of this.models.list()) {
+            let providerModels = availableModels.get(
+                route.provider,
+            );
+
+            // Discover each provider only once per check,
+            // even when several models use that provider.
+            if (providerModels === undefined) {
+                const provider = this.providers.get(
+                    route.provider,
+                );
+
+                const discoveredModels =
+                    await provider.listModels(signal);
+
+                providerModels = new Set(
+                    discoveredModels.map((model) => model.id),
+                );
+
+                availableModels.set(
+                    route.provider,
+                    providerModels,
+                );
+            }
+
+            if (!providerModels.has(route.model)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     async discoverProviderModels(
         providerName: string,
         signal?: AbortSignal,
