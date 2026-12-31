@@ -3,6 +3,7 @@ version: 1
 providers:
   - id: ollama-local
     type: ollama
+    provision: true
 
 models:
   - id: richpong-chat

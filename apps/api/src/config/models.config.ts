@@ -12,6 +12,8 @@ const providerSchema = z.strictObject({
 
     type: z.literal("ollama"),
 
+    provision: z.boolean().optional(),
+
     baseUrl: z.url().optional(),
 
     timeoutMs: z.number()

@@ -36,14 +36,21 @@ log "Starting the inference engine."
 
 docker compose up -d --wait ollama
 
-log "Provisioning the configured language model."
+log "Building the Richpong AI application."
 
-docker compose exec -T ollama sh -c \
-    'ollama pull "${OLLAMA_MODEL:?Default model is not configured}"'
+docker compose build api
 
-log "Building and starting the Richpong AI API."
+# Provision models before starting the API so that a new
+# deployment does not serve requests with missing models.
 
-docker compose up -d --build --wait api
+log "Provisioning configured language models."
+
+docker compose run --rm --no-deps api \
+    node apps/api/dist/provisioning/provision.js
+
+log "Starting the Richpong AI API."
+
+docker compose up -d --wait api
 
 log "Richpong AI is ready."
 
