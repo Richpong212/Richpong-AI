@@ -87,6 +87,26 @@ export function createInferenceService(
             id: model.id,
             provider: model.provider,
             model: model.model,
+
+            ...(model.description !== undefined
+                ? { description: model.description }
+                : {}),
+
+            ...(model.contextWindow !== undefined
+                ? { contextWindow: model.contextWindow }
+                : {}),
+
+            ...(model.capabilities !== undefined
+                ? {
+                    capabilities: Object.fromEntries(
+                        Object.entries(model.capabilities)
+                            .filter(([, value]) =>
+                                value !== undefined,
+                            ),
+                    ),
+                }
+                : {}),
+
         });
     }
 

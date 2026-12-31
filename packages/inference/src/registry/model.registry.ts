@@ -43,7 +43,17 @@ export class ModelRegistry {
         // Store an immutable copy of the routing configuration.
         this.routes.set(
             route.id,
-            Object.freeze({ ...route }),
+            Object.freeze({
+            ...route,
+
+            ...(route.capabilities !== undefined
+                ? {
+                    capabilities: Object.freeze({
+                        ...route.capabilities,
+                    }),
+                }
+                : {}),
+        }),
         );
     }
 

@@ -13,6 +13,7 @@ export interface ModelCapabilities {
  * exposed by every inference engine.
  */
 export interface ModelInformation {
+    readonly description?: string;
     readonly id: string;
     readonly provider: string;
     readonly capabilities?: Partial<ModelCapabilities>;

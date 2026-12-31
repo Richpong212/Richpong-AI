@@ -140,3 +140,63 @@ models:
         ).toThrow();
     });
 });
+
+describe("Model capability configuration", () => {
+    it("accepts model capability metadata", () => {
+        const configuration = parseModelConfiguration(`
+version: 1
+providers:
+  - id: ollama-local
+    type: ollama
+models:
+  - id: richpong-chat
+    provider: ollama-local
+    model: qwen3:8b
+    description: General-purpose model
+    contextWindow: 4096
+    capabilities:
+      chat: true
+      streaming: true
+      vision: false
+`);
+
+        expect(configuration.models[0]).toMatchObject({
+            description: "General-purpose model",
+            contextWindow: 4096,
+            capabilities: {
+                chat: true,
+                streaming: true,
+                vision: false,
+            },
+        });
+    });
+
+    it("rejects unknown capabilities", () => {
+        expect(() => parseModelConfiguration(`
+version: 1
+providers:
+  - id: ollama-local
+    type: ollama
+models:
+  - id: richpong-chat
+    provider: ollama-local
+    model: qwen3:8b
+    capabilities:
+      unsupportedFeature: true
+`)).toThrow();
+    });
+
+    it("rejects invalid context window sizes", () => {
+        expect(() => parseModelConfiguration(`
+version: 1
+providers:
+  - id: ollama-local
+    type: ollama
+models:
+  - id: richpong-chat
+    provider: ollama-local
+    model: qwen3:8b
+    contextWindow: -4096
+`)).toThrow();
+    });
+});

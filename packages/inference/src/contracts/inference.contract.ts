@@ -8,6 +8,14 @@ import type {
  * model hosted by a registered inference provider.
  */
 export interface ModelRoute {
+    readonly description?: string;
+
+    readonly contextWindow?: number;
+
+    readonly capabilities?: NonNullable<
+        ModelInformation["capabilities"]
+    >;
+
     readonly id: string;
     readonly provider: string;
     readonly model: string;

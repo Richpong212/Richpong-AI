@@ -21,7 +21,27 @@ const providerSchema = z.strictObject({
         .optional(),
 });
 
+
+const modelCapabilitiesSchema = z.strictObject({
+    chat: z.boolean(),
+    streaming: z.boolean(),
+    embeddings: z.boolean(),
+    toolCalling: z.boolean(),
+    vision: z.boolean(),
+    reasoning: z.boolean(),
+}).partial();
+
 const modelSchema = z.strictObject({
+    description: z.string().trim().min(1).max(1024).optional(),
+
+    contextWindow: z.number()
+        .int()
+        .positive()
+        .max(2_147_483_647)
+        .optional(),
+
+    capabilities: modelCapabilitiesSchema.optional(),
+
     id: identifierSchema,
 
     provider: identifierSchema,

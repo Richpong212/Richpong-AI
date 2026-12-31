@@ -8,3 +8,12 @@ models:
   - id: richpong-chat
     provider: ollama-local
     model: qwen3:8b
+
+    description: General-purpose conversational model.
+
+    capabilities:
+      chat: true
+      streaming: true
+      embeddings: false
+      toolCalling: false
+      vision: false

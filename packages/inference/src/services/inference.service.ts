@@ -33,6 +33,19 @@ export class InferenceService {
         return this.models.list().map((route) => ({
             id: route.id,
             provider: route.provider,
+
+            ...(route.description !== undefined
+                ? { description: route.description }
+                : {}),
+
+            ...(route.contextWindow !== undefined
+                ? { contextWindow: route.contextWindow }
+                : {}),
+
+            ...(route.capabilities !== undefined
+                ? { capabilities: route.capabilities }
+                : {}),
+
         }));
     }
 
