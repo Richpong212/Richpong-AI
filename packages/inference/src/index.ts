@@ -23,3 +23,9 @@ export type {
     InferenceRequest,
     InferenceModelInformation,
 } from "./contracts/inference.contract.js";
+
+export type {
+    ModelAvailability,
+    ModelAvailabilityStatus,
+    InferenceAvailability,
+} from "./contracts/availability.contract.js";

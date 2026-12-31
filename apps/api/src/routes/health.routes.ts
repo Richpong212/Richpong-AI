@@ -18,20 +18,21 @@ export function registerHealthRoutes(
         "/health/ready",
         async (request, reply) => {
             try {
-                const modelsAvailable =
-                    await inferenceService
-                        .checkModelAvailability(
-                            AbortSignal.timeout(3000),
-                        );
+                const availability =
+                    await inferenceService.getAvailability(
+                        AbortSignal.timeout(3000),
+                    );
 
-                if (!modelsAvailable) {
+                if (availability.status === "not_ready") {
                     return reply.code(503).send({
                         status: "not_ready",
                     });
                 }
 
+                // A partially available inference platform
+                // can still serve requests successfully.
                 return {
-                    status: "ready",
+                    status: availability.status,
                 };
             } catch (error) {
                 request.log.warn({ err: error });
@@ -40,6 +41,15 @@ export function registerHealthRoutes(
                     status: "not_ready",
                 });
             }
+        },
+    );
+
+    application.get(
+        "/health/models",
+        async () => {
+            return inferenceService.getAvailability(
+                AbortSignal.timeout(3000),
+            );
         },
     );
 }

@@ -1,4 +1,9 @@
 import type {
+    ModelAvailability,
+    InferenceAvailability,
+} from "../contracts/availability.contract.js";
+
+import type {
     ChatResponse,
     ChatStreamEvent,
     ModelInformation,
@@ -54,45 +59,92 @@ export class InferenceService {
      * Discovery does not automatically expose models to consumers.
      */
 
+
+    async getAvailability(
+        signal?: AbortSignal,
+    ): Promise<InferenceAvailability> {
+        const routes = this.models.list();
+
+        const providerNames = [
+            ...new Set(
+                routes.map((route) => route.provider),
+            ),
+        ];
+
+        // Discover each provider independently so that
+        // one unavailable engine does not block others.
+        const providerInventories = await Promise.all(
+            providerNames.map(async (providerName) => {
+                try {
+                    const provider =
+                        this.providers.get(providerName);
+
+                    const discoveredModels =
+                        await provider.listModels(signal);
+
+                    return [
+                        providerName,
+                        new Set(
+                            discoveredModels.map(
+                                (model) => model.id,
+                            ),
+                        ),
+                    ] as const;
+                } catch {
+                    return [
+                        providerName,
+                        null,
+                    ] as const;
+                }
+            }),
+        );
+
+        const inventories = new Map(providerInventories);
+
+        const models: ModelAvailability[] =
+            routes.map((route) => {
+                const inventory =
+                    inventories.get(route.provider);
+
+                if (!inventory) {
+                    return {
+                        id: route.id,
+                        provider: route.provider,
+                        status: "provider_unavailable",
+                    };
+                }
+
+                return {
+                    id: route.id,
+                    provider: route.provider,
+                    status: inventory.has(route.model)
+                        ? "available"
+                        : "model_missing",
+                };
+            });
+
+        const availableCount = models.filter(
+            (model) => model.status === "available",
+        ).length;
+
+        return {
+            status: availableCount === 0
+                ? "not_ready"
+                : availableCount === models.length
+                    ? "ready"
+                    : "degraded",
+
+            models,
+        };
+    }
+
     async checkModelAvailability(
         signal?: AbortSignal,
     ): Promise<boolean> {
-        const availableModels = new Map<
-            string,
-            ReadonlySet<string>
-        >();
+        const availability =
+            await this.getAvailability(signal);
 
-        for (const route of this.models.list()) {
-            let providerModels = availableModels.get(
-                route.provider,
-            );
-
-            // Discover each provider only once per check,
-            // even when several models use that provider.
-            if (providerModels === undefined) {
-                const provider = this.providers.get(
-                    route.provider,
-                );
-
-                const discoveredModels =
-                    await provider.listModels(signal);
-
-                providerModels = new Set(
-                    discoveredModels.map((model) => model.id),
-                );
-
-                availableModels.set(
-                    route.provider,
-                    providerModels,
-                );
-            }
-
-            if (!providerModels.has(route.model)) {
-                return false;
-            }
-        }
-
-        return true;
+        return availability.status !== "not_ready";
     }
 
     async discoverProviderModels(
